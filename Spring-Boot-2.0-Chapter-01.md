@@ -281,7 +281,7 @@ management.endpoints.web.path-mapping.health=healthcheck
 management.endpoints.web.path-mapping.metrics=metricscheck
 ~~~
 ![image](https://user-images.githubusercontent.com/48019174/53636701-6d520a00-3c64-11e9-9ac2-4badb22238d3.png)
-* 매트릭스 URL에 매트릭스 이름을 추가하면 방문 가능
+* 매트릭스 URL에 매트릭스 이름을 추가하면 방문 가능<br>
 ![image](https://user-images.githubusercontent.com/48019174/53636759-9d99a880-3c64-11e9-9e60-1bb66fb20768.png)
 * 수집된 매트릭스는 애플리케이션이 다시 시작되기 전까지만 지속
 * 장기적인 수집이 필요한 경우 다른 곳에 데이터 저장
