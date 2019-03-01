@@ -267,6 +267,7 @@ management.endpoints.web.path-mapping.health=healthcheck
 ~~~
 ### 일반적인 헬스를 위한 앱 핑
 * 웹 브라우저나 curl과 같은 도구를 사용하여 확인 가능
+
 ![image](https://user-images.githubusercontent.com/48019174/53636618-2ebc4f80-3c64-11e9-96b4-3afafd23c66d.png)
 * 엔드포인트 각각은 작은 JSON 문서 제공
 ### 매트릭스
@@ -281,7 +282,8 @@ management.endpoints.web.path-mapping.health=healthcheck
 management.endpoints.web.path-mapping.metrics=metricscheck
 ~~~
 ![image](https://user-images.githubusercontent.com/48019174/53636701-6d520a00-3c64-11e9-9ac2-4badb22238d3.png)
-* 매트릭스 URL에 매트릭스 이름을 추가하면 방문 가능<br>
+* 매트릭스 URL에 매트릭스 이름을 추가하면 방문 가능
+
 ![image](https://user-images.githubusercontent.com/48019174/53636759-9d99a880-3c64-11e9-9e60-1bb66fb20768.png)
 * 수집된 매트릭스는 애플리케이션이 다시 시작되기 전까지만 지속
 * 장기적인 수집이 필요한 경우 다른 곳에 데이터 저장
