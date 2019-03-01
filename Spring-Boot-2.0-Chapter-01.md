@@ -29,7 +29,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
 	implementation 'org.springframework.boot:spring-boot-starter-webflux'
 	compileOnly 'org.projectlombok:lombok'
-	compileOnly 'de.flapdoodle.embed:de.flapdoodle.embed.mongo'
+	compile 'de.flapdoodle.embed:de.flapdoodle.embed.mongo'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'io.projectreactor:reactor-test'
 }
@@ -214,7 +214,7 @@ public class ChapterController {
 }
 ~~~
 ![image](https://user-images.githubusercontent.com/48019174/53570526-17209080-3baa-11e9-8b2c-5624a43e8b84.png)
-> 왜때문에 안나오는건지 모르겠음
+> 안 뜨는 이유를 모르겠음...
 * @RestController : REST 컨트롤러 라는 것을 명시
 * 생성자 호출이 하나만 있는 경우에는 @Autowired를 포함 할 필요 없음
 * @GetMapping : 스프링에게 /chapters 경로가 호출되는 장소라고 알림
@@ -237,4 +237,51 @@ logging.level.com.greglturnquist=DEBUG
 ## 애플리케이션을 실행 가능한 JAR 파일로 묶기<br>
 ![image](https://user-images.githubusercontent.com/48019174/53573076-096e0980-3bb0-11e9-9e57-fa0c3ac2efaa.png)<br>
 ![image](https://user-images.githubusercontent.com/48019174/53573203-49cd8780-3bb0-11e9-96d1-b5c796e79dec.png)<br>
-![image](https://user-images.githubusercontent.com/48019174/53573277-75507200-3bb0-11e9-84a5-ea8522b47192.png)
+![image](https://user-images.githubusercontent.com/48019174/53634975-14cc3e00-3c5f-11e9-8b94-ff0e12c730ad.png)
+![image](https://user-images.githubusercontent.com/48019174/53634443-8d31ff80-3c5d-11e9-854d-58e78d810ff3.png)
+![image](https://user-images.githubusercontent.com/48019174/53634881-d20a6600-3c5e-11e9-9845-d83e7a7dbde2.png)
+![image](https://user-images.githubusercontent.com/48019174/53634905-e189af00-3c5e-11e9-9022-691178a4b44f.png)
+## 클라우드 파운드리에 배포
+### 클라우드-네이티브
+* 규모에 맞게 소프트웨어를 빠르고, 일관되며, 안정적으로 제공하는 고성능 조직 패턴
+* 데이터센터에 클라우드 파운드리의 사본이 설치되거나, 클라우드 파운드리 호스팅 제공 업체인 Pivotal Web Services(PWS)의 계정 필요 (https://run.pivotal.io/)
+> 있다는 것만 알고 넘어간다.
+## 프로덕션-준비 지원 추가
+### 액추에이터 모듈
+* 프로덕션 환경에서 필요한 운영-중심 기능을 제공
+* build.gradle에 의존성 추가
+~~~
+compile 'org.springframework.boot:spring-boot-starter-actuator'
+~~~
+* 추가 HTTP 엔드포인트가 있음
+  * /application/autoconfig, beans, dumps 등
+  * 기본적으로 비활성화
+  * application.properties에서 endpoints.{endpoint}.enabled = true로 활성화
+~~~
+# 앱의 헬스를 확인하는 간단한 엔드포인트 활성화
+management.endpoints.web.exposure.include=health
+
+# 엔드포인트 정보를 보는 경로와 id 변경
+management.endpoints.web.base-path=/application
+management.endpoints.web.path-mapping.health=healthcheck
+~~~
+### 일반적인 헬스를 위한 앱 핑
+* 웹 브라우저나 curl과 같은 도구를 사용하여 확인 가능
+![image](https://user-images.githubusercontent.com/48019174/53636618-2ebc4f80-3c64-11e9-96b4-3afafd23c66d.png)
+* 엔드포인트 각각은 작은 JSON 문서 제공
+### 매트릭스
+* 실제로 운영을 시작하려면 매트릭스 필요
+~~~
+# 앱의 헬스를 확인하는 간단한 엔드포인트 활성화 (+ 매트릭스)
+management.endpoints.web.exposure.include=health, metrics
+
+# 엔드포인트 정보를 보는 경로와 id 변경
+management.endpoints.web.base-path=/application
+management.endpoints.web.path-mapping.health=healthcheck
+management.endpoints.web.path-mapping.metrics=metricscheck
+~~~
+![image](https://user-images.githubusercontent.com/48019174/53636701-6d520a00-3c64-11e9-9ac2-4badb22238d3.png)
+* 매트릭스 URL에 매트릭스 이름을 추가하면 방문 가능
+![image](https://user-images.githubusercontent.com/48019174/53636759-9d99a880-3c64-11e9-9e60-1bb66fb20768.png)
+* 수집된 매트릭스는 애플리케이션이 다시 시작되기 전까지만 지속
+* 장기적인 수집이 필요한 경우 다른 곳에 데이터 저장
