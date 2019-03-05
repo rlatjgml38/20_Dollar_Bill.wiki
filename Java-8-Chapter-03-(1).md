@@ -104,3 +104,15 @@ Predicate<Apple> p = (Apple a) -> a.getWeight(); // (Apple) -> boolean , (Apple)
 ~~~
 > @FunctionalInterface : 함수형 인터페이스임을 가리키는 어노테이션
 ## 3.3 람다 활용: 실행 어라운드 패턴
+* 순환패턴
+  * 자원처리(데이터 베이스의 파일 처리)에 사용
+  * 자원을 열기, 처리, 닫기
+* 실행 어라운드 패턴 : 실제 자원을 처리하는 코드를 설정과 정리 두 과정이 둘러싸는 형태
+~~~
+// try-with-resources 구문 : 명시적으로 닫을 필요가 없음
+public static String processFile() throws IOException {
+	try (BufferedReader br = new BufferedReader(new FileReader("data.txt"))) { // 한 행을 읽는 코드
+		return br.readLine(); // 실제 작업을 하는 행
+	}
+}
+~~~
