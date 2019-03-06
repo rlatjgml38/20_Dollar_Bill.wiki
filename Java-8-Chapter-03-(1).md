@@ -251,11 +251,11 @@ Predicate<Integer> oddNumbers = (Integer i) -> i % 2 == 1;
 oddNumbers.test(1000);
 ~~~
 > 퀴즈 3-4 함수형 인터페이스
-> T -> R : Function<T,R>
-> (int, int) -> int : IntBinaryOperator
-> T -> void : Consumer<T>
-> () -> T : Supplier<T>
-> (T, U) -> R : BiFunction<T, U, R>
+> * T -> R : Function<T,R>
+> * (int, int) -> int : IntBinaryOperator
+> * T -> void : Consumer<T>
+> * () -> T : Supplier<T>
+> * (T, U) -> R : BiFunction<T, U, R>
 ### 예외, 람다, 함수형 인터페이스의 관계
 * 함수형 인터페이스는 확인된 예외를 던지는 동작을 허용하지 않음
 * 확인된 예외를 선언하는 함수형 인페이스를 직접 정의
