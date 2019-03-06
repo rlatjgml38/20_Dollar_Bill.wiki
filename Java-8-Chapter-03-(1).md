@@ -116,3 +116,86 @@ public static String processFile() throws IOException {
 	}
 }
 ~~~
+### 3.3.1 1단계: 동작 파라미터화를 기억하라
+* 설정, 정리 과정은 재사용
+* processFile의 동작을 파라미터화
+~~~
+// 두 행을 출력하는 코드
+String result = processFile((BufferedReader br) -> br.readLine() + br.readLine());
+~~~
+### 3.3.2 2단계: 함수형 인터페이스를 이용해서 동작 전달
+* 함수형 인터페이스 자리에 람다를 사용
+* BufferedReader -> String과 IOException을 던질 수 있는 시그너처와 일치하는 함수형 인터페이스를 만들어야 함
+~~~
+@FunctionalInterface
+public interface BufferedReaderProcessor {
+	String process(BufferedReader b) throws IOException;
+}
+~~~
+### 3.3.3 3단계: 동작 실행!
+* 람다 표현식으로 함수형 인터페이스의 추상 메서드 구현을 직접 전달 가능
+* 전달된 코드는 함수형 인터페이스의 인스턴스로 전달된 코드와 같은 방식으로 처리
+~~~
+public static String processFile(BufferedReaderProcessor p) thorws IOException {
+	try (BufferedReader br = new BufferedReader(new FileReader("data.txt"))) {
+		return p.process(br); // BufferedReader 객체 처리
+	}
+}
+~~~
+### 3.3.4 4단계: 람다 전달
+~~~
+// 한 행을 출력하는 코드
+String oneLine = processFile((BufferedReader br) -> br.readLine());
+
+// 두 행을 출력하는 코드
+String twoLines = processFile((BufferedReader br) -> br.readLine() + br.readLine());
+~~~
+## 3.4 함수형 인터페이스 사용
+### 3.4.1 Predicate
+* java.util.function.Predicate
+* test 메서드 : 제네릭 형식 T의 객체를 인수로 받아 boolean을 반환
+~~~
+@FunctionalInterface
+public interface Predicate<T> {
+	boolean test(T t);
+}
+
+public static <T> List<T> filter(List<T>, list, Predicate<T> p) {
+	List<T> results = new ArrayList<>();
+	for (T s : list) {
+		if(p.test(s)) {
+			results.add(s);
+		}
+	}
+	return results;
+}
+
+Predicate<String> nonEmptyStringPredicate = (String s) -> !s.isEmpty();
+List<String> nonEmpty = filter(listOfStrings, nonEmptyStringPredicate);
+~~~
+> 이미 있는 인터페이스인데.. 쓸 때는 저렇게 다시 정의를 안해도 되는거겠지?
+> static <T> List 에 있는 <T>는 왜 있는거지? 무슨 의미지?
+### 3.4.2 Consumer
+* java.util.function.Consumer<T>
+* accept 메서드 : 제네릭 형식 T 객체를 받아서 void를 반환
+~~~
+@FunctionalInterface
+public interface Consumer<T> {
+	boolean accept(T t);
+}
+
+public static <T> List<T> forEach(List<T>, list, Consumer<T> p) {
+	for (T i : list) {
+		c.accept(i);
+	}
+	return results;
+}
+
+forEach(Arrays.asList(1, 2, 3, 4, 5), (Integer i) -> System.out.println(i));
+~~~
+### 3.4.3 Function
+* java.util.function.Function<T, R>
+* apply : 제네릭 형식 T를 인수로 받아서 제네릭 형식 R 객체를 반환
+~~~
+
+~~~
