@@ -197,5 +197,75 @@ forEach(Arrays.asList(1, 2, 3, 4, 5), (Integer i) -> System.out.println(i));
 * java.util.function.Function<T, R>
 * apply : 제네릭 형식 T를 인수로 받아서 제네릭 형식 R 객체를 반환
 ~~~
+@FunctionalInterface
+public interface Function<T, R> {
+	R apply(T t);
+}
 
+public static <T, R> List<R> map(List<T> list, Function <T, R> f) {
+	List<R> result = new ArrayList<>();
+	for (T s : list) {
+		result.add(f.apply(s));
+	}
+	return result;
+}
+
+// [7, 2, 6]
+List<Integer> l = map(Arrays.asList("lambdas", "in", "action"), (String s) -> s.length());
+~~~
+### 기본형 특화
+* 자바의 형식
+  * 참조형 : Byte, Integer, Object, List
+  * 기본형 : int, double, byte, char
+  * 제네릭 파라미터(Consumer<T>의 T)에는 참조형만 사용
+* 형식 변환
+  * 박싱 : 기본형을 참조형으로
+  * 언박싱 : 참조형을 기본형으로
+  * 오토박싱 : 박싱과 언박싱이 자동으로
+~~~
+// int가 Integer로 박싱
+List<Integer> list = new ArrayList<>();
+for (int i=300; i<400; i++) {
+	list.add(i);
+}
+~~~
+* 형식 변환의 단점
+  * 비용 소모
+  * 박싱한 값은 기본형을 감싸는 래퍼이며, 힙에 저장
+  * 박식한 값은 메모리를 더 소비
+  * 기본형을 가져올 때도 메모리를 탐색하는 과정 필요
+* 오토 박싱으로 피하는 함수형 인터페이스
+  * 특정 형식을 입력으로 받는 함수형 인터페이스의 이름 앞에는 형식명이 붙음
+  * DoublePredicate, IntConsumer, LongBinaryOperator, Intfunction ...
+~~~
+public interface IntPredicate {
+	boolean test(int t);
+}
+
+// 박싱 없음
+IntPredicate evenNumbers = (int i) -> i % 2 == 0;
+evenNumbers.test(1000);
+
+// 1000을 Integer로 박싱
+Predicate<Integer> oddNumbers = (Integer i) -> i % 2 == 1;
+oddNumbers.test(1000);
+~~~
+> 퀴즈 3-4 함수형 인터페이스
+> T -> R : Function<T,R>
+> (int, int) -> int : IntBinaryOperator
+> T -> void : Consumer<T>
+> () -> T : Supplier<T>
+> (T, U) -> R : BiFunction<T, U, R>
+### 예외, 람다, 함수형 인터페이스의 관계
+* 함수형 인터페이스는 확인된 예외를 던지는 동작을 허용하지 않음
+* 확인된 예외를 선언하는 함수형 인페이스를 직접 정의
+* 또는 람다를 try/catch 문으로 감싸야 함
+~~~
+Function<BufferedReader, String> f = (BufferedReader b) -> {
+	try {
+		return b.readLine();
+	} catch (IOException e) {
+		throw new RuntimeException(e);
+	}
+};
 ~~~
