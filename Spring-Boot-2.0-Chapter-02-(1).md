@@ -143,21 +143,104 @@ Flux.just("alpha", "bravo", "charlie")
 ~~~
 // build.gradle 조정
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-	implementation 'org.springframework.boot:spring-boot-starter-tomcat'
-	compile 'org.synchronoss.cloud:nio-multipart-parser:1.1.0'
-	compileOnly 'org.projectlombok:lombok'
-	annotationProcessor 'org.projectlombok:lombok'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testImplementation 'io.projectreactor:reactor-test'
+	...
+	compile 'org.springframework.boot:spring-boot-starter-tomcat'
+	compile ('org.springframework.boot:spring-boot-starter-webflux') {
+		exclude group: 'org.springframework.boot',
+		module: 'spring-boot-starter-reactor-netty'
+	}
+	...
 }
 ~~~
+* spring-boot-starter-webflux에서 spring-boot-starter-reactor-netty를 제외하고 클래스패스에서 제거
 * spring-boot-starter-tomcat이 클래스패스에 추가
 * 스프링 부트의 TomcatAutoConfiguration이 시작되고, TomcatReactiveWebServerFactory를 사용해 작동하도록 컨테이너 구성
-> 오류남
-> ~~~
-> implementation 'org.springframework.boot:spring-boot-starter-webflux' {
->	exclude group: 'org.springframework.boot',
->	module: 'spring-boot-starter-reactor-netty'
->}
-> ~~~
+* 사용 가능한 다른 컨테이너
+  * 제티 Jetty
+  * 언더토우 Undertow
+## 리액티브 스프링 웹 플럭스와 고전적인 스프링 MVC 비교하기
+* 스프링 MVC
+  * 자바 커뮤니티에서 가장 많이 사용되는 웹 프레임워크 중 하나
+  * spring-webmvc
+* 스프링 웹 플럭스
+  * 스프링 프레임워크의 대체 모듈
+  * 웹 요청을 리액티브적으로 처리하는데 중점을 둠
+  * 이점
+    * 동일한 패러다임과 함께 @MVC와 동일한 어노테이션 사용
+    * 입출력에서 리액터 타입(모노, 플럭스)을 지원
+  * spring-webflux
+### 왜 스프링이 이것을 하고 있는가?
+* 스프링 MVC는 자바 EE의 서블릿 스펙 위에 구축됨
+* 본질적으로 블로킹 및 동기
+* 비동기 진원은 이후 버전에서 추가
+* 난블로킹에 대한 필요성은 무시
+* HTTP 상태 코드, ResponseBody, @GetMapping, @PostMapping, @DeleteMapping, @PutMapping 어노테이션과 같은 특정 사항은 두 모듈에서 모두 사용
+## 모노/플럭스-기반 엔드포인트 표시
+~~~
+// HTTP GET
+@GetMapping(API_BASE_PATH + "/images")
+Flux<Image> images() {
+	return Flux.just(
+		new Image("1", "learning-spring-boot-cover.jpg"),
+		new Image("2", "learning-spring-boot-2nd-edition-cover.jpg"),
+		new Image("3", "bazinga.png")
+	);
+}
+~~~
+* Flux.just() : 목록을 리턴
+* Flux<Image> 리액터 타입을 리턴하고, 적절한 시기에 플로를 구독하는 책임은 스프링에게..
+~~~
+// Image 데이터 타입 정의
+@Data
+@NoArgsConstructor
+public class Image {
+	private String id;
+	private String name;
+	
+	public Image(String id, String name) {
+		this.id = id;
+		this.name = name;
+	}
+}
+~~~
+* @Data : 접근자, toString, hashCode, equals 및 모든 non-final 필드에 대한 설정자를 생성하는 롬복 어노테이션
+* @NoArgsConstructor : 인수가 없는 생성자를 생성하는 롬복 어노테이션
+~~~
+// HTTP POST
+@PostMapping(API_BASE_PATH + "/images")
+Mono<Void> create(@RequestBody Flux<Image> images) {
+	return images.map(
+			image -> {log.info("We will save " + image + " to a Reactive database soon!");
+			return image;
+	}).then();
+}
+~~~
+* @PostMapping
+  * 이 메서드가 HTTP POST 호출에 응답
+  * 경로가 어노테이션에 나열됨
+* @RequestBody : HTTP 요청 본문에서 데이터를 가져오도록 스프링에 지시
+* 수신 데이터의 컨테이너 : Image 객체의 또 다른 Flux
+* map
+  * 데이터를 소비하기 위해 매핑
+  * 로그를 기록
+  * 원본 Image를 다음 단계로 전달
+* Flux.then()
+  * 이 로깅 오퍼레이션을 promise(비동기 처리를 위한 객체 이름)와 함께 처리
+  * Mono<Void>를 제공
+  * 스프링 웹 플럭스는 클라이언트가 요청할 떄 결과를 구독하여 프라미스를 잘 이행할 것
+### 실행, JSON 제출, 결과 확인
+* HTTPie (https://httpie.org)
+* http --json -v POST localhost:8080/api/images id=10 name=foo
+> HTTPie 설치 안함
+### 로그 레벨 변경
+* application.properties를 application.yml로 변경
+~~~
+logging:
+  level:
+    io:
+      netty: DEBUG
+      reactor: DEBUG
+~~~
+* 네티와 프로젝트 리액터에서 DEBUG 레벨 메시지를 밷어내게 함
+* 요청이나 결과가 많은 경우 DEBUG 로그는 애플리케이션을 중단시킬 수 있음
+* http://localhost:8080/api/images
