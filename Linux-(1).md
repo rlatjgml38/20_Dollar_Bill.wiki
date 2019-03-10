@@ -39,7 +39,7 @@
       6. /etc/init.d/iptables stop
       7. /etc/init.d/iptables start
       8. /etc/init.d/iptables status
-      9. netstat -tnlp 했는데 80이 안뜸
+      9. netstat -tnlp 했는데 80이 안뜸 : 포트나 게이트웨이 등 확인
    * gateway 설정 문제일 수 도 있음
 10. mobaXterm
    * 
@@ -145,3 +145,8 @@
 * vi /etc/ssh/sshd_config
   * PermitRootLogin no로 설정하면 root로 바로 접근 불가능 ==> user로 접속해서 su로 root 접속 가능
   * 적용하려면 restart 필요
+# 파일 찾기
+* whereis 파일명
+* find / -name 파일명 : root 밑에서 tomcat이라는 이름을 가진 파일 찾기
+# log 확인
+* tail -f 파일명 : 파일에 뭔가 쓰여질 때 마다 로그 확인
