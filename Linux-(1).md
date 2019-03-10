@@ -42,7 +42,7 @@
       9. netstat -tnlp 했는데 80이 안뜸 : 포트나 게이트웨이 등 확인
    * gateway 설정 문제일 수 도 있음
 10. mobaXterm
-   * 
+   * ssh -p 포트 username@ip주소
 # LINUX 명령어
 * pwd : 현재 디렉토리
 * cd
@@ -150,3 +150,5 @@
 * find / -name 파일명 : root 밑에서 tomcat이라는 이름을 가진 파일 찾기
 # log 확인
 * tail -f 파일명 : 파일에 뭔가 쓰여질 때 마다 로그 확인
+# 마운트
+* df -h : 마운트된거 보여줌
