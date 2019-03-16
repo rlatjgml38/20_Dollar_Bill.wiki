@@ -76,7 +76,7 @@ Runnable r = () -> System.out.println(portNumber);
 > 1. Fucntion<String, Integer> stringToInteger = (String s) -> Integer.parseInt(s);
 >    * Integer::parseInt
 > 2. BiPredicate<List<String>, String> contains = (list, element) -> list.contains(element);
-     * List::contains
+>    * List::contains
 ### 3.6.2 생성자 레퍼런스
 * Class명::new
 * 인수가 없는 생성자
