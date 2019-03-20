@@ -187,12 +187,12 @@ System.out.println(names4);
 ### 4.4.2 최종 연산
 * 스트림 파이프라인에서 결과를 도출
 * List, Integer, void 등 스트림 이외의 결과가 반환
-> 퀴즈 4-1 중간 연산과 최종 연산
-> long count = menu.stream()
->		.filter(d -> d.getCalories() >300) // 중간
-> 		.distinct() // 중간
->		.limit(3) // 중간
->		.count(); // 최종
+> 퀴즈 4-1 중간 연산과 최종 연산<br>
+> long count = menu.stream()<br>
+>		.filter(d -> d.getCalories() >300) // 중간<br>
+> 		.distinct() // 중간<br>
+>		.limit(3) // 중간<br>
+>		.count(); // 최종<br>
 ### 4.4.3 스트림 이용하기
 * 요약
   * 데이터 소스
