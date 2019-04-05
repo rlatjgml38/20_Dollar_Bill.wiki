@@ -122,3 +122,9 @@ Optional<Integer> min = numbers.stream().reduce(0, Integer::min);
 > menu.stream().map(m -> 1).reduce(0, Integer::sum);
 > ~~~
 > count() 쓰면 되는데 왜 이렇게 하나 했음
+### 스트림 연산 : 상태 없음과 상태 있음
+* reduce, sum, max : 결과를 누적할 내부 상태 필요
+* 내부 상태 : 크기는 한정되어 있음
+* sorted, distinct : 모든 요소가 버퍼에 추가되어 있어야 함
+* 데이터 스트림의 크기가 크거나, 무한이라면 문제 발생 가능
+## 5.5 실전 연습
