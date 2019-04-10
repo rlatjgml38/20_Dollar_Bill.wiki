@@ -41,3 +41,33 @@ int max = menu.stream().mapToInt(Dish::getCalories).max().orElse(1);
 int evenNumber = IntStream.rangeClosed(1, 100).filter(n -> n%2==0).count();
 ~~~
 ## 5.7 스트림 만들기
+### 5.7.1 값으로 스트림 만들기
+* Stream.of : 임의의 수를 인수로 받는 정적 메서드
+~~~
+// 문자열 스트림을 만들고, 모두 대문자로 변환 후 하나씩 출력
+Stream.of("Java 8 ", "Lambdas ", "In ", "Action").map(String::toUpperCase).forEach(System.out::println);
+// 스트림 비우기
+Stream<String> emptyStream = Stream.empty();
+~~~
+### 5.7.2 배열로 스트림 만들기
+* Arrays.stream : 배열을 인수로 받는 정적 메서드
+~~~
+// int로 이루어진 배열을 IntStream으로 변환해서 전체를 합함
+int[] numbers = {2, 3, 5, 7, 11, 13};
+int sum = Arrays.stream(numbers).sum();
+~~~
+### 5.7.3 파일로 스트림 만들기
+* java.nio.file.Files의 많은 정적 메서드가 스트림을 반환
+* Files.lines : 주어진 파일의 행 스트림을 문자열로 반환
+~~~
+// 파일에서 고유한 단어 수를 찾는 프로그램
+long uniqueWords = 0;
+try {
+	Stream<String> lines = Files.lines(Paths.get("data.txt"), Charset.defaultCharset())) {
+		uniqueWords = lines.flatMap(line -> Arrays.stream(line.split(" ")))
+				.distinct()
+				.count();
+	}
+} catch(IOException e) { }
+~~~
+### 5.7.4 함수로 무한 스트림 만들기
