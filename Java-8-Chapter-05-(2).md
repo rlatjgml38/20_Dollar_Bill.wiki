@@ -71,3 +71,40 @@ try {
 } catch(IOException e) { }
 ~~~
 ### 5.7.4 함수로 무한 스트림 만들기
+* Stream.iterate, Stream.generate : 스트림을 만들 수 있는 정적 메서드
+* 무한 스트림(언바운드 스트림) : 크기가 고정되지 않은 스트림
+* 무한한 값을 출력하지 않도록 limit(n) 함수를 함께 연결해서 사용
+#### iterate
+* 기존 결과에 의존해서 순차적으로 연산 수행
+~~~
+// 짝수 스트림 생성
+Stream.iterate(0, n -> n+2).limit(10).forEach(System.out::println);
+~~~
+> 퀴즈 5-4 피보나치수열 집합
+> ~~~
+> Stream.iterate(new int[]{0, 1}, p -> new int[]{p[1], p[0]+p[1]})
+> 		.limit(20)
+> 		.forEach(t -> System.out.println("("+t[0]+", "+t[1]+")"));
+> ~~~
+#### generate
+* 연속적으로 계산하지 않고 새로운 값을 생산
+~~~
+// 0~1사이의 임의의 더블 숫자 5개 생성
+Stream.generate(Math::random).limit(5).forEach(System.out::println);
+~~~
+~~~
+// 피보나치수열
+IntSupplier fib = new IntSupplier() {
+	private int previous = 0;
+	private int current = 1;
+	public int getAsInt() {
+		int oldPreviouse = this.previous;
+		int nextValue = this.previous + this.current;
+		this.previous = this.current;
+		this.current = nextValue;
+		return oldPrevious;
+	}
+};
+IntStream.generate(fib).limit(10).forEach(System.out::println);
+~~~
+* 스트림을 병렬로 처리하면서 올바른 결과를 얻으려면 불변 상태 기법을 고수해야 함
