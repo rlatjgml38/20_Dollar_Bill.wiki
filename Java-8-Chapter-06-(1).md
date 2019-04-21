@@ -173,8 +173,8 @@ Map<Dish.Type, Map<CaloricLevel, List<Dish> dishesByTypeCaloricLevel = menu.stre
 Map<Dish.Type, Optional<Dish>> mostCaloricByType = menu.stream().collect(
 	groupingBy(Dish::getType, maxBy(comparingInt(Dish::getCalories))));
 ~~~
-> Note에 있는 내용 모르겠음..
-> reducing 컬렉터는 절대 Optional.empty()를 반환하지 않음
+> Note에 있는 내용 모르겠음..<br>
+> reducing 컬렉터는 절대 Optional.empty()를 반환하지 않음<br>
 > 굳이 Optional 래퍼를 사용할 필요가 없음
 #### 컬렉터 결과를 다른 형식에 적용하기
 * Collectors.collectingAndThen : 컬렉터가 반환한 결과를 다른 형식으로 활용 가능
