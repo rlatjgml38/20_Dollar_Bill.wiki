@@ -43,6 +43,7 @@ public boolean isPrime(int candidate) {
 // n개의 숫자를 포함하는 스트림을 만들고, 소수와 비소수로 분류
 public Map<Boolean, List<Integer>> partitionPrimes(int n) {
 	return IntStream.rangeClosed(2, n).boxed().collect(partitioningBy(candidate -> isPrime(candidate)));
+}
 ~~~
 #### Collectors 클래스의 정적 팩토리 메서드
 ~~~
@@ -82,17 +83,48 @@ public interface Collector<T, A, R> {
 * 리듀싱 연산을 수행하는 함수를 반환
 #### finisher 메서드: 최종 변환값을 결과 컨테이너로 적용하기
 * 스트림 탐색을 끝내고 누적자 객체를 최종 결과로 변환하면서 누적 과정을 끝낼 때 호출할 함수를 반환
+#### combiner 메서드: 두 결과 컨테이너 병합
+* 스트림의 서로 다른 서브파트를 병렬로 처리할 때 누적자가 이 결과를 어떻게 처리할지 정의
+* 스트림의 리듀싱을 병렬로 수행 가능
+* 스트림으 ㅣ병렬 리듀싱 수행 과정
+  1. 스트림의 분할 조건과 다를 때 까지 원래 스트림을 재귀적으로 분할
+  2. 모든 서브스트림의 각 요소에 리듀싱 연산을 순차적으로 적용
+  3. combiner가 반환하는 함수로 모든 부분 결과를 쌍으로 합침
+#### Characteristics 메서드
+* 컬렉터의 연산을 정의하는 Characteristics 형식의 불변 집합을 반환
+* 스트림을 병렬로 리듀스 할 것인지, 병렬로 리듀스 한다면 어떤 최적화를 선택해야 할지 힌트 제공
+* 열거형 (아래 항목 포함)
+  * UNORDERED
+    * 리듀싱 결과는 스트림 요소의 방문 순서나 누적 순서에 영향을 받지 않음
+  * CONCURRENT
+    * 다중 스레드에서 accumulator 함수를 동시에 호출 가능
+    * 스트림의 병렬 리듀싱 수행 가능
+    * 요소의 순서가 무의미한 상황에서만 병렬 리듀싱 수행 가능
+  * IDENTITY_FINISH
+    * 리듀싱 과정에서 최종 결과로 누적자 객체를 바로 사용 가능
+    * A를 R로 안전하게 형 변환 가능
+### 6.5.2 응용하기
 ~~~
-// Stream<T>의 모든 요소를 List<T>로 수집하는 ToListCollector<T> 클래스
-public class ToListCollector<T> implements Collector<T, List<T>, List<T>> {
-	public Supplier<List<T>> supplier() {
-		return () -> new ArrayList<T>(); // return ArrayList::new;
-	}
-	public BiConsumer<List<T>, T> accumulator() {
-		return (list, item) = list.add(item); // return List::add;
-	}
-	public Function<List<T>, List<T>> finisher() {
-		return Function.identity();
-	}
+List<Dish> dishes = menuStream.collect(new ToListCollector<Dish>()); // 
+List<Dish> dishes = menuStream.collect(toList()); // 팩토리
+~~~
+#### 컬렉터 구현을 만들지 않고도 커스텀 수집 수행하기
+* IDENTITY_FINISH 수집 연산에서는 Collector 인터페이스를 완전히 새로 구현하지 않고도 같은 결과를 얻을 수 있음
+~~~
+List<Dish> dishes = menuStream.collect(
+		ArrayList::new, // supplier
+		List::add, // accumulator
+		List::addAll); // cominer
+~~~
+* 간결하고 축약되어있으나, 가독성은 떨어짐
+* Characteristics를 전달할 수 없음
+* IDENTITY_FINISH와 CONCURRENT지만 UNORDERED는 아닌 컬렉터로만 동작
+## 6.6 커스텀 컬렉터를 구현해서 성능 개선하기
+~~~
+public Map<Boolean, List<Integer>> partitionPrimes(int n) {
+	return IntStream.rangeClosed(2, n).boxed().collect(partitioningBy(candidate -> isPrime(candidate)));
+}
+public Map<Boolean, List<Integer>> partitionPrimesWithCustomCollector(int n) {
+	return IntStream.rangeClosed(2, n).boxed().collect(new PrimeNumbersCollector());
 }
 ~~~
